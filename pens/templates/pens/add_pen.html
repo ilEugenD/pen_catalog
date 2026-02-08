@@ -1,0 +1,106 @@
+{% extends 'pens/base.html' %}
+
+{% block title %}Добавить ручку в каталог{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Добавить новую ручку в каталог</h4>
+            </div>
+            <div class="card-body">
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_brand" class="form-label">{{ form.brand.label }}</label>
+                            {{ form.brand }}
+                            {% if form.brand.errors %}
+                            <div class="text-danger small">{{ form.brand.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="id_name" class="form-label">{{ form.name.label }}</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                            <div class="text-danger small">{{ form.name.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_description" class="form-label">{{ form.description.label }}</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small">{{ form.description.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_pen_type" class="form-label">{{ form.pen_type.label }}</label>
+                            {{ form.pen_type }}
+                            {% if form.pen_type.errors %}
+                            <div class="text-danger small">{{ form.pen_type.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="id_color" class="form-label">{{ form.color.label }}</label>
+                            {{ form.color }}
+                            {% if form.color.errors %}
+                            <div class="text-danger small">{{ form.color.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="id_image" class="form-label">{{ form.image.label }}</label>
+                        {{ form.image }}
+                        {% if form.image.errors %}
+                            <div class="text-danger small">{{ form.image.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">Рекомендуемый размер: 600x400 пикселей. Форматы: JPG, PNG, GIF.</div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex">
+                        <button type="submit" class="btn btn-primary">
+                            Добавить ручку в каталог
+                        </button>
+                        <a href="{% url 'pen_list' %}" class="btn btn-outline-secondary ms-auto">
+                            Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Информация о заполнении -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h6>Подсказки по заполнению:</h6>
+                <ul class="mb-0 small">
+                    <li><strong>Бренд:</strong> Укажите производителя (Parker, Pilot, Lamy и т.д.)</li>
+                    <li><strong>Название модели:</strong> Конкретная модель ручки</li>
+                    <li><strong>Описание:</strong> Опишите особенности, материал корпуса, характеристики письма</li>
+                    <li><strong>Тип ручки:</strong> Выберите из списка подходящий тип</li>
+                    <li><strong>Цвет чернил:</strong> Основной цвет пасты/чернил</li>
+                    <li><strong>Изображение:</strong> Загрузите качественное фото ручки</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

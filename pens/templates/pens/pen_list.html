@@ -1,0 +1,279 @@
+{% extends 'pens/base.html' %}
+
+{% block content %}
+<div class="row">
+    <!-- Только фильтры -->
+    <div class="col-md-3">
+        <div class="filter-section mb-4">
+            <h4>Фильтры</h4>
+            <form method="get" id="filter-form">
+                <!-- Поле поиска -->
+                <div class="mb-3">
+                    <label class="form-label"><strong>Поиск:</strong></label>
+                    <div class="input-group">
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               placeholder="Название, бренд, описание..."
+                               value="{{ search_query|default:'' }}"
+                               autocomplete="off">
+                        {% if search_query %}
+                        <a href="?{% for color in color_filters %}color={{ color }}&{% endfor %}{% for type in type_filters %}type={{ type }}&{% endfor %}{% for brand in brand_filters %}brand={{ brand }}&{% endfor %}{% if sort1 %}sort1={{ sort1 }}&{% endif %}{% if order1 %}order1={{ order1 }}{% endif %}"
+                           class="btn btn-outline-secondary"
+                           title="Очистить поиск">
+                            ×
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Фильтр по бренду (чекбоксы) -->
+                <div class="mb-3">
+                    <label class="form-label"><strong>Производитель:</strong></label>
+
+                    <div class="brand-checkboxes">
+                        {% for brand in brands %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox"
+                                   name="brand"
+                                   value="{{ brand }}"
+                                   id="brand-{{ forloop.counter }}"
+                                   {% if brand in brand_filters %}checked{% endif %}>
+                            <label class="form-check-label" for="brand-{{ forloop.counter }}">
+                                {{ brand }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-2 small text-muted">
+                        Выбрано брендов: {{ brand_filters|length }}
+                    </div>
+                </div>
+
+                <!-- Фильтр по цвету (чекбоксы) -->
+                <div class="mb-3">
+                    <label class="form-label"><strong>Цвет чернил:</strong></label>
+
+                    <div class="brand-checkboxes">
+                        {% for value, label in color_choices %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox"
+                                   name="color"
+                                   value="{{ value }}"
+                                   id="color-{{ value }}"
+                                   {% if value in color_filters %}checked{% endif %}>
+                            <label class="form-check-label" for="color-{{ value }}">
+                                {{ label }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-2 small text-muted">
+                        Выбрано цветов: {{ color_filters|length }}
+                    </div>
+                </div>
+
+                <!-- Фильтр по типу (чекбоксы) -->
+                <div class="mb-3">
+                    <label class="form-label"><strong>Тип ручки:</strong></label>
+
+                    <div class="brand-checkboxes">
+                        {% for value, label in type_choices %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox"
+                                   name="type"
+                                   value="{{ value }}"
+                                   id="type-{{ value }}"
+                                   {% if value in type_filters %}checked{% endif %}>
+                            <label class="form-check-label" for="type-{{ value }}">
+                                {{ label }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-2 small text-muted">
+                        Выбрано типов: {{ type_filters|length }}
+                    </div>
+                </div>
+
+                <!-- Кнопки формы -->
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Применить фильтры
+                    </button>
+                    <a href="{% url 'pen_list' %}" class="btn btn-outline-secondary">
+                        Сбросить все
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Список ручек -->
+    <div class="col-md-9">
+        <!-- Информация о результатах -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <p class="text-muted mb-0">
+                    {% if search_query %}
+                        Результаты поиска "{{ search_query }}": <strong>{{ pens.count }}</strong> ручек
+                    {% else %}
+                        Всего ручек: <strong>{{ pens.count }}</strong>
+                    {% endif %}
+                    {% if color_filters or type_filters or brand_filters %}
+                        с примененными фильтрами
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Кнопка добавления ручки -->
+            <a href="{% url 'add_pen' %}" class="btn btn-success">
+                Добавить ручку
+            </a>
+        </div>
+
+        <!-- Информация о текущих фильтрах -->
+        {% if brand_filters or color_filters or type_filters or search_query %}
+        <div class="alert alert-info py-2 mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small>
+                        <strong>Примененные фильтры:</strong>
+                        {% if search_query %}
+                            <span class="badge bg-success ms-1">
+                                Поиск: "{{ search_query }}"
+                            </span>
+                        {% endif %}
+                        {% if brand_filters %}
+                            <span class="badge bg-dark ms-1">
+                                Бренды: {{ brand_filters|join:", " }}
+                            </span>
+                        {% endif %}
+                        {% if color_filters %}
+                            <span class="badge bg-primary ms-1">
+                                {% for value, label in color_choices %}
+                                    {% if value in color_filters %}{{ label }}{% if not forloop.last %}, {% endif %}{% endif %}
+                                {% endfor %}
+                            </span>
+                        {% endif %}
+                        {% if type_filters %}
+                            <span class="badge bg-secondary ms-1">
+                                {% for value, label in type_choices %}
+                                    {% if value in type_filters %}{{ label }}{% if not forloop.last %}, {% endif %}{% endif %}
+                                {% endfor %}
+                            </span>
+                        {% endif %}
+                    </small>
+                </div>
+                <div>
+                    <a href="{% url 'pen_list' %}" class="btn btn-sm btn-outline-secondary">
+                        Сбросить
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Сортировка -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="btn-group" role="group">
+                <span class="me-2">Сортировка:</span>
+                <a href="?{% if search_query %}search={{ search_query }}&{% endif %}{% for color in color_filters %}color={{ color }}&{% endfor %}{% for type in type_filters %}type={{ type }}&{% endfor %}{% for brand in brand_filters %}brand={{ brand }}&{% endfor %}sort1=brand&order1=asc"
+                   class="btn btn-sm {% if sort1 == 'brand' and order1 == 'asc' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                    Бренд А-Я
+                </a>
+                <a href="?{% if search_query %}search={{ search_query }}&{% endif %}{% for color in color_filters %}color={{ color }}&{% endfor %}{% for type in type_filters %}type={{ type }}&{% endfor %}{% for brand in brand_filters %}brand={{ brand }}&{% endfor %}sort1=brand&order1=desc"
+                   class="btn btn-sm {% if sort1 == 'brand' and order1 == 'desc' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                    Бренд Я-А
+                </a>
+                <a href="?{% if search_query %}search={{ search_query }}&{% endif %}{% for color in color_filters %}color={{ color }}&{% endfor %}{% for type in type_filters %}type={{ type }}&{% endfor %}{% for brand in brand_filters %}brand={{ brand }}&{% endfor %}sort1=name&order1=asc"
+                   class="btn btn-sm {% if sort1 == 'name' and order1 == 'asc' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                    Название А-Я
+                </a>
+                <a href="?{% if search_query %}search={{ search_query }}&{% endif %}{% for color in color_filters %}color={{ color }}&{% endfor %}{% for type in type_filters %}type={{ type }}&{% endfor %}{% for brand in brand_filters %}brand={{ brand }}&{% endfor %}sort1=name&order1=desc"
+                   class="btn btn-sm {% if sort1 == 'name' and order1 == 'desc' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                    Название Я-А
+                </a>
+            </div>
+
+            <div class="text-muted small">
+                {% if sort1 == 'brand' %}
+                    Сортировка: по бренду {% if order1 == 'asc' %}(А-Я){% else %}(Я-А){% endif %}
+                {% elif sort1 == 'name' %}
+                    Сортировка: по названию {% if order1 == 'asc' %}(А-Я){% else %}(Я-А){% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Список ручек -->
+        <div class="row">
+            {% if pens %}
+                {% for pen in pens %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100 pen-card">
+                        <a href="{% url 'pen_detail' pen.pk %}" class="text-decoration-none">
+                            {% if pen.image %}
+                            <img src="{{ pen.image.url }}" class="card-img-top pen-image" alt="{{ pen.brand }} {{ pen.name }}">
+                            {% else %}
+                            <div class="card-img-top pen-image d-flex align-items-center justify-content-center bg-light">
+                                <span class="text-muted">Нет изображения</span>
+                            </div>
+                            {% endif %}
+
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-dark">{{ pen.brand }}</span>
+                                    <div>
+                                        <span class="badge bg-primary">{{ pen.get_color_display }}</span>
+                                        <span class="badge bg-secondary">{{ pen.get_pen_type_display }}</span>
+                                    </div>
+                                </div>
+
+                                <h5 class="card-title text-dark mb-2">{{ pen.name }}</h5>
+                                <p class="card-text text-muted small mb-3">{{ pen.description|truncatewords:20 }}</p>
+
+                                <div class="mt-auto">
+                                    <a href="{% url 'pen_detail' pen.pk %}" class="btn btn-sm btn-outline-primary w-100">
+                                        Подробнее
+                                    </a>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body text-center py-5">
+                            <h4 class="mt-3">Ручки не найдены</h4>
+                            <p class="text-muted mb-4">
+                                {% if search_query %}
+                                    По запросу "<strong>{{ search_query }}</strong>" ничего не найдено.
+                                {% elif color_filters or type_filters or brand_filters %}
+                                    Нет ручек, соответствующих выбранным фильтрам.
+                                {% else %}
+                                    В каталоге пока нет ручек.
+                                {% endif %}
+                            </p>
+                            <div class="d-flex justify-content-center gap-2">
+                                {% if search_query or color_filters or type_filters or brand_filters %}
+                                <a href="{% url 'pen_list' %}" class="btn btn-primary">
+                                    Показать все ручки
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'add_pen' %}" class="btn btn-outline-success">
+                                    Добавить первую ручку
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

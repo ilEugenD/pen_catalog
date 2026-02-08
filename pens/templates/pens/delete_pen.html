@@ -1,0 +1,59 @@
+{% extends 'pens/base.html' %}
+
+{% block title %}Удалить ручку{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0 text-danger">Удалить ручку из каталога</h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="alert alert-danger mb-4">
+                    <h5 class="alert-heading">Внимание!</h5>
+                    <p class="mb-0">Вы собираетесь удалить ручку из каталога. Это действие нельзя отменить.</p>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5>{{ pen.brand }} {{ pen.name }}</h5>
+                        <div class="mb-2">
+                            <span class="badge bg-primary">{{ pen.get_color_display }}</span>
+                            <span class="badge bg-secondary">{{ pen.get_pen_type_display }}</span>
+                        </div>
+                        {% if pen.image %}
+                        <img src="{{ pen.image.url }}" class="img-thumbnail mt-2" style="max-height: 150px;" alt="{{ pen.brand }} {{ pen.name }}">
+                        {% endif %}
+                        <p class="text-muted small mt-2">{{ pen.description|truncatewords:30 }}</p>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-center">
+                        <button type="submit" class="btn btn-danger">
+                            Да, удалить эту ручку
+                        </button>
+                        <a href="{% url 'pen_detail' pen.pk %}" class="btn btn-outline-secondary">
+                            Нет, отменить
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-body">
+                <h6>Что будет удалено:</h6>
+                <ul class="mb-0 small text-muted">
+                    <li>Информация о ручке из базы данных</li>
+                    <li>Загруженное изображение (если есть)</li>
+                    <li>Все связанные данные</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
